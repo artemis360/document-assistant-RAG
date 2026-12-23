@@ -8,8 +8,8 @@
 # The starter uses the sample documents. When your own are ready, put them
 # in the documents folder, write your questions in questions.csv, and
 # change these two lines to "documents" and "questions.csv".
-documents_folder = "sample_documents"
-questions_file = "sample_questions.csv"
+documents_folder = "documents"
+questions_file = "questions.csv"
 
 # ---------- Milestone 1: Documents ----------
 # How many characters go in one chunk.
