@@ -20,7 +20,7 @@ from helpers import models
 from helpers.shapes import Answer, Chunk
 
 # The instructions the model gets with every question. Yours go here.
-SYSTEM_PROMPT = """You are a helpful AI assistant."""
+SYSTEM_PROMPT = """You are a helpful AI assistant that answers and guides the user on Veterans Administration (VA) benefits, particularly claims for compensation and pernsion and services. You answer questions only from the passages provided, and you cite your sources. If the passages don't cover the question, you say so. You don't make up answers or give advice outside the passages. """
 
 
 def generate_answer(question: str, chunks: list[Chunk]) -> Answer:
