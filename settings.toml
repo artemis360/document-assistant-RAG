@@ -27,7 +27,7 @@ pages_to_read_with_model = ["cfr-38-part4-rating-schedule.pdf#8"]
 top_k = 4
 
 # Which search to use: "shared_words", "meaning" or "improved".
-search_mode = "shared_words"
+search_mode = "improved"
 
 # ---------- The app ----------
 app_title = "Veterans Claims Assistant"

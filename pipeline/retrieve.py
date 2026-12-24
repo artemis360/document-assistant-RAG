@@ -13,6 +13,7 @@ search by meaning, measure it, then add one improvement and measure again.
 from helpers import config
 from helpers.shapes import Chunk
 from pipeline import store
+from pipeline.embed import embed
 
 
 def search(question: str, k: int) -> list[Chunk]:
@@ -48,36 +49,38 @@ def search_by_shared_words(question: str, k: int) -> list[Chunk]:
 def search_by_meaning(question: str, k: int) -> list[Chunk]:
     """Search with embeddings: find the chunks whose meaning is closest to the question's.
 
-    Two steps: turn the question into a vector, then ask the store for the
-    nearest chunks. Look in pipeline/embed.py and pipeline/store.py for the
-    two functions you need.
-
-    Starter version: not built yet.
+    1. Turn the question into a vector with the same embedding model used for the chunks.
+    2. Ask Pinecone for the k chunks whose vectors are closest (cosine similarity).
     """
-    raise NotImplementedError('search_by_meaning is not built yet. That is Milestone 2. '
-                              'Set search_mode back to "shared_words" in settings.toml.')
+    vector = embed([question])[0]
+    return store.search_by_meaning(vector, k)
 
 
 def search_improved(question: str, k: int) -> list[Chunk]:
-    """Your one improvement on search by meaning: hybrid search or a reranker.
+    """Hybrid search: merge a search by meaning and a search by keyword, by rank.
 
-    Hybrid search runs a search by meaning and a search by keyword, and
-    merges the two lists. A reranker scores the chunks a first search found
-    and keeps the best. pipeline/store.py and helpers/models.py have the
-    calls for both.
-
-    Whichever you build, return exactly k chunks, best first, each chunk
-    only once. Set chunk.score on each one so that a higher score means a
-    better match.
-
-    For hybrid search, merge by each chunk's position in the two lists, not
-    by its scores. The two searches score on different scales, so their
-    scores can't be added or compared.
-
-    For a reranker, first add a line to .env that names the model, like
-    RERANK_MODEL=qwen/qwen3-reranker-8b. Not every provider has a reranker.
-
-    Starter version: not built yet.
+    1. Run both searches, each asked for more than k chunks (a wider net).
+    2. Give each chunk points from each list it appears on: 1 / (60 + its rank).
+       This is reciprocal rank fusion. It uses positions, not scores, because the
+       two searches score on different scales.
+    3. Add up each chunk's points, sort best first, and keep the top k.
+       A chunk that ranks well on both lists beats one that is first on only one.
     """
-    raise NotImplementedError('search_improved is not built yet. That is Milestone 2. '
-                              'Set search_mode back to "shared_words" or "meaning" in settings.toml.')
+    wide = k * 3  # look further down each list before merging
+    by_meaning = search_by_meaning(question, wide)
+    by_keyword = store.search_by_keyword(question, wide)
+
+    points: dict[str, float] = {}
+    chunks: dict[str, Chunk] = {}
+    for results in (by_meaning, by_keyword):
+        for rank, chunk in enumerate(results, start=1):
+            points[chunk.id] = points.get(chunk.id, 0.0) + 1 / (60 + rank)
+            chunks.setdefault(chunk.id, chunk)
+
+    best_ids = sorted(points, key=points.get, reverse=True)[:k]
+    merged = []
+    for chunk_id in best_ids:
+        chunk = chunks[chunk_id]
+        chunk.score = points[chunk_id]
+        merged.append(chunk)
+    return merged
