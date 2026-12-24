@@ -149,9 +149,7 @@ def search_by_keyword(text: str, k: int, source: str | None = None) -> list[Chun
 def index_embed_model() -> str | None:
     """The embedding model the index was built with, or None if there is no index yet."""
     try:
-        if not index_exists():
-            return None
-        first = _documents().list(namespace=NAMESPACE, limit=1).to_list()
+        first = _documents().list(namespace=NAMESPACE).to_list()
         if not first:
             return None
         fetched = _documents().fetch(namespace=NAMESPACE, ids=[first[0].id], include_fields=["embed_model"])

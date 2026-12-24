@@ -50,7 +50,7 @@ def place(item):
 
 def show_turn(turn):
     st.chat_message("user").write(turn["question"])
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar="pipeline/assets/assistant.png"):
         st.write(turn["answer"].text)
         if turn["answer"].sources:
             st.caption("Sources: " + ", ".join(place(s) for s in turn["answer"].sources))

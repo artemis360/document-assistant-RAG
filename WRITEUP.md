@@ -8,7 +8,7 @@ Fill in each section in your own words. Keep the whole write-up to about one pag
 
 ## Why my chunks are this size
 
-*One sentence: the chunk_size you chose in settings.toml, and why. (Milestone 1)*
+I kept chunk_size at 500 characters because VA rating rules and form instructions are short, numbered paragraphs, so about 500 characters holds one rule with its rating or deadline; chunks are cut at sentence ends so a rule is never split, and the Combined Ratings Table is read by the model as one Markdown table so every number stays next to its column header.
 
 ## How it scores
 

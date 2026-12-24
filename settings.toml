@@ -18,7 +18,7 @@ chunk_size = 500
 # Pages to read by showing them to an AI model, for pages where plain text
 # extraction does badly. Write each as "file-name.pdf#page-number", like:
 # pages_to_read_with_model = ["parking-permit-regulations.pdf#1"]
-pages_to_read_with_model = []
+pages_to_read_with_model = ["cfr-38-part4-rating-schedule.pdf#8"]
 
 # After changing anything in this section, run: python build_index.py
 
