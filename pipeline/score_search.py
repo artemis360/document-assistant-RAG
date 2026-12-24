@@ -23,8 +23,22 @@ def retrieval_scores(found: list[Chunk], expected: list[Source]) -> tuple[float 
     Precision: of the chunks the search returned, what share were relevant?
 
     If the search returned nothing, precision is 0.
-
-    Starter version: returns (None, None), which leaves both columns of the
-    results table blank.
     """
-    return None, None
+    if not found:
+        return (0.0 if expected else None), 0.0
+
+    def is_relevant(chunk: Chunk, place: Source) -> bool:
+        return (chunk.source == place.source
+                and chunk.first_page <= place.first_page <= chunk.last_page)
+
+    # Recall: of the expected places, how many did at least one chunk cover?
+    if expected:
+        places_found = sum(1 for place in expected if any(is_relevant(c, place) for c in found))
+        recall = places_found / len(expected)
+    else:
+        recall = None  # a question with no answer in the documents has nothing to find
+
+    # Precision: of the chunks returned, how many cover an expected place?
+    relevant_chunks = sum(1 for c in found if any(is_relevant(c, place) for place in expected))
+    precision = relevant_chunks / len(found)
+    return recall, precision

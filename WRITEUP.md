@@ -4,7 +4,7 @@ Fill in each section in your own words. Keep the whole write-up to about one pag
 
 ## My documents and who the assistant is for
 
-*What your documents are, how many there are, and who would ask the assistant questions about them.*
+The documents are about veterans affairs disability ratings and the processes and information involved in submitting a compensation and pension claim.
 
 ## Why my chunks are this size
 
